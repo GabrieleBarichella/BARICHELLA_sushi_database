@@ -1,4 +1,3 @@
-import java.rmi.ServerError;
 import java.sql.*;
 
 public class Database {
@@ -12,27 +11,19 @@ public class Database {
     }
 
     public String selectAll() {
+
+        checkConnection();
         String result = "";
-
-        try {
-            if(connection == null || !connection.isValid(5)) {
-                System.err.println("Connection error");
-                return null;
-            }
-        } catch (SQLException e) {
-            System.err.println("Connection error");
-            return null;
-        }
-
         String query = "SELECT * FROM menu";
+
         try {
             PreparedStatement statement = connection.prepareStatement(query);
-            ResultSet dishes = statement.getResultSet();
+            ResultSet dishes = statement.executeQuery();
             while(dishes.next()) {
                 result += dishes.getString("id") + "\t";
                 result += dishes.getString("dish") + "\t";
                 result += dishes.getString("price") + "\t";
-                result += dishes.getString("quantity") + "\t";
+                result += dishes.getString("quantity") + "\t\n";
             }
         } catch (SQLException e) {
             System.err.println("Query error");
@@ -40,5 +31,100 @@ public class Database {
         }
 
         return result;
+    }
+
+    public String selectById(int id) {
+
+        checkConnection();
+        String query = "SELECT * FROM menu WHERE id = ?";
+        String result = "";
+
+        try {
+            PreparedStatement statement = connection.prepareStatement(query);
+            statement.setInt(1, id);
+            ResultSet dish = statement.executeQuery();
+            result += dish.getString("id") + "\t";
+            result += dish.getString("dish") + "\t";
+            result += dish.getString("price") + "\t";
+            result += dish.getString("quantity") + "\t\n";
+        }
+        catch (SQLException e) {
+            System.err.println("Query error");
+            return null;
+        }
+
+        return result;
+    }
+
+    public boolean insert(String dish, float price, int quantity) {
+
+        checkConnection();
+        String query = "INSERT INTO menu(dish, price, quantity) VALUES (?, ?, ?)";
+
+        try {
+            PreparedStatement statement = connection.prepareStatement(query);
+            statement.setString(1, dish);
+            statement.setFloat(2, price);
+            statement.setInt(3, quantity);
+            statement.executeUpdate();
+        }
+        catch (SQLException e) {
+            System.err.println("Query error");
+            return false;
+        }
+
+        return true;
+    }
+
+    public boolean update(int id, String dish, float price, int quantity) {
+
+        checkConnection();
+        String query = "UPDATE menu SET dish = ?, price = ?, quantity = ? WHERE id = ?";
+
+        try {
+            PreparedStatement statement = connection.prepareStatement(query);
+            statement.setString(1, dish);
+            statement.setFloat(2, price);
+            statement.setInt(3, quantity);
+            statement.setInt(4, id);
+            statement.executeUpdate();
+        }
+        catch (SQLException e) {
+            System.err.println("Query error");
+            return false;
+        }
+
+        return true;
+    }
+
+    public boolean delete(int id) {
+
+        checkConnection();
+        String query = "DELETE FROM menu WHERE id = ?";
+
+        try {
+            PreparedStatement statement = connection.prepareStatement(query);
+            statement.setInt(1, id);
+            statement.executeUpdate();
+        }
+        catch (SQLException e) {
+            System.err.println("Query error");
+            return false;
+        }
+
+        return true;
+    }
+
+    public boolean checkConnection(){
+        try {
+            if(connection == null || !connection.isValid(5)) {
+                System.err.println("Connection error");
+                return false;
+            }
+        } catch (SQLException e) {
+            System.err.println("Connection error");
+            return false;
+        }
+        return true;
     }
 }
