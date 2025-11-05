@@ -7,7 +7,7 @@ public class Main {
     static Scanner sc = new Scanner(System.in);
 
     public static void main(String[] args) {
-        CreateDatabase();
+        GetDatabase();
         StartUserInterface();
     }
 
@@ -77,9 +77,9 @@ public class Main {
         return new Dish(name, price, quantity);
     }
 
-    public static void CreateDatabase() {
+    public static void GetDatabase() {
         try {
-            db = new Database();
+            db = Database.getInstance();
         }
         catch (SQLException e) {
             System.err.println("Database connection Error: " + e.getMessage());
